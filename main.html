@@ -1,0 +1,2352 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Skill Swap Hub — Demo</title>
+    <meta
+      name="description"
+      content="A front-end only demo for a skill swap portal with login, profiles, matching, and 1:1 chat."
+    />
+    <style>
+      :root {
+        --bg: #0b1220;
+        --card: rgba(255, 255, 255, 0.06);
+        --card2: rgba(255, 255, 255, 0.08);
+        --stroke: rgba(255, 255, 255, 0.12);
+        --text: rgba(255, 255, 255, 0.92);
+        --muted: rgba(255, 255, 255, 0.72);
+        --muted2: rgba(255, 255, 255, 0.55);
+        --brand: #7c5cff;
+        --brand2: #2ee9a6;
+        --warn: #ffcc66;
+        --bad: #ff5c7a;
+        --ok: #2ee9a6;
+        --shadow: 0 18px 55px rgba(0, 0, 0, 0.45);
+        --r-xl: 22px;
+        --r-lg: 18px;
+        --r-md: 14px;
+        --r-sm: 12px;
+        --mono:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+          "Liberation Mono", "Courier New", monospace;
+        --sans:
+          ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica,
+          Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: var(--sans);
+        color: var(--text);
+        background:
+          radial-gradient(
+            1200px 900px at 10% 10%,
+            rgba(124, 92, 255, 0.25),
+            transparent 60%
+          ),
+          radial-gradient(
+            1000px 700px at 90% 20%,
+            rgba(46, 233, 166, 0.18),
+            transparent 55%
+          ),
+          radial-gradient(
+            900px 700px at 60% 100%,
+            rgba(255, 92, 122, 0.14),
+            transparent 60%
+          ),
+          linear-gradient(180deg, #070b14 0%, #0b1220 55%, #070b14 100%);
+        overflow-x: hidden;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+
+      /* Layout */
+      .shell {
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+      }
+
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        background: rgba(7, 11, 20, 0.65);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .topbar {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 230px;
+      }
+
+      .logo {
+        width: 40px;
+        height: 40px;
+        border-radius: 14px;
+        background:
+          radial-gradient(
+            circle at 30% 30%,
+            rgba(255, 255, 255, 0.35),
+            transparent 40%
+          ),
+          linear-gradient(
+            135deg,
+            rgba(124, 92, 255, 1) 0%,
+            rgba(46, 233, 166, 1) 100%
+          );
+        box-shadow: 0 16px 30px rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .logo::after {
+        content: "";
+        position: absolute;
+        inset: -40%;
+        background: conic-gradient(
+          from 180deg,
+          rgba(255, 255, 255, 0),
+          rgba(255, 255, 255, 0.25),
+          rgba(255, 255, 255, 0)
+        );
+        transform: rotate(20deg);
+        animation: shimmer 7s linear infinite;
+        opacity: 0.75;
+      }
+
+      @keyframes shimmer {
+        0% {
+          transform: translateX(-30%) rotate(20deg);
+        }
+        100% {
+          transform: translateX(30%) rotate(20deg);
+        }
+      }
+
+      .brand h1 {
+        font-size: 14px;
+        margin: 0;
+        line-height: 1.1;
+        letter-spacing: 0.3px;
+      }
+
+      .brand p {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted2);
+        line-height: 1.2;
+      }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+        color: rgba(255, 255, 255, 0.86);
+        transition:
+          transform 0.12s ease,
+          background 0.12s ease,
+          border-color 0.12s ease;
+        user-select: none;
+      }
+
+      .pill:hover {
+        transform: translateY(-1px);
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.14);
+      }
+
+      .pill.primary {
+        background: linear-gradient(
+          135deg,
+          rgba(124, 92, 255, 0.95),
+          rgba(46, 233, 166, 0.85)
+        );
+        border-color: rgba(255, 255, 255, 0.14);
+        color: rgba(7, 11, 20, 0.92);
+        font-weight: 700;
+      }
+
+      .pill.danger {
+        background: rgba(255, 92, 122, 0.12);
+        border-color: rgba(255, 92, 122, 0.28);
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      main {
+        flex: 1;
+        max-width: 1180px;
+        margin: 0 auto;
+        width: 100%;
+        padding: 18px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 18px;
+        align-items: start;
+      }
+
+      @media (max-width: 980px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+        .brand {
+          min-width: auto;
+        }
+      }
+
+      .card {
+        background: var(--card);
+        border: 1px solid var(--stroke);
+        border-radius: var(--r-xl);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .card .hd {
+        padding: 16px 16px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .card .hd h2 {
+        margin: 0;
+        font-size: 14px;
+        letter-spacing: 0.2px;
+      }
+
+      .card .hd p {
+        margin: 6px 0 0;
+        color: var(--muted2);
+        font-size: 12px;
+        line-height: 1.35;
+      }
+
+      .card .bd {
+        padding: 16px;
+      }
+
+      /* Inputs */
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      @media (max-width: 560px) {
+        .row {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        margin-bottom: 12px;
+      }
+      label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="password"],
+      input[type="number"],
+      textarea,
+      select {
+        width: 100%;
+        padding: 12px 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.92);
+        outline: none;
+        transition:
+          border-color 0.12s ease,
+          background 0.12s ease;
+      }
+
+      input:focus,
+      textarea:focus,
+      select:focus {
+        border-color: rgba(124, 92, 255, 0.55);
+        background: rgba(255, 255, 255, 0.06);
+      }
+      textarea {
+        min-height: 88px;
+        resize: vertical;
+      }
+
+      .help {
+        font-size: 11px;
+        color: var(--muted2);
+        line-height: 1.35;
+      }
+
+      .actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-start;
+        margin-top: 10px;
+      }
+
+      .btn {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.06);
+        color: rgba(255, 255, 255, 0.9);
+        padding: 11px 12px;
+        border-radius: 14px;
+        cursor: pointer;
+        transition:
+          transform 0.12s ease,
+          background 0.12s ease,
+          border-color 0.12s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        user-select: none;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.14);
+      }
+
+      .btn.primary {
+        background: linear-gradient(
+          135deg,
+          rgba(124, 92, 255, 0.95),
+          rgba(46, 233, 166, 0.85)
+        );
+        color: rgba(7, 11, 20, 0.95);
+        border-color: rgba(255, 255, 255, 0.16);
+        font-weight: 800;
+      }
+
+      .btn.ghost {
+        background: transparent;
+      }
+      .btn.danger {
+        background: rgba(255, 92, 122, 0.12);
+        border-color: rgba(255, 92, 122, 0.28);
+      }
+
+      .tagrow {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+
+      .tag {
+        font-size: 12px;
+        padding: 7px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: rgba(255, 255, 255, 0.86);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .tag button {
+        border: 0;
+        background: transparent;
+        color: rgba(255, 255, 255, 0.75);
+        cursor: pointer;
+        padding: 0;
+        line-height: 1;
+        font-size: 14px;
+      }
+
+      .divider {
+        height: 1px;
+        background: rgba(255, 255, 255, 0.08);
+        margin: 14px 0;
+      }
+
+      /* People list */
+      .toolbar {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+
+      .toolbar .left {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+        flex: 1;
+      }
+
+      .toolbar .right {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .chip {
+        font-size: 12px;
+        padding: 8px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.86);
+      }
+
+      .people {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      @media (max-width: 740px) {
+        .people {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .person {
+        padding: 14px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        transition:
+          transform 0.12s ease,
+          border-color 0.12s ease,
+          background 0.12s ease;
+      }
+
+      .person:hover {
+        transform: translateY(-1px);
+        border-color: rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .person .top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .who {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background:
+          radial-gradient(
+            circle at 30% 30%,
+            rgba(255, 255, 255, 0.18),
+            transparent 50%
+          ),
+          linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.08),
+            rgba(255, 255, 255, 0.02)
+          );
+        display: grid;
+        place-items: center;
+        font-weight: 900;
+        letter-spacing: 0.4px;
+        color: rgba(255, 255, 255, 0.85);
+      }
+
+      .who h3 {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.2;
+      }
+      .who p {
+        margin: 4px 0 0;
+        font-size: 12px;
+        color: var(--muted2);
+        line-height: 1.2;
+      }
+
+      .meta {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 10px;
+      }
+
+      .badge {
+        font-size: 11px;
+        padding: 7px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.82);
+      }
+
+      .badge.good {
+        border-color: rgba(46, 233, 166, 0.35);
+        background: rgba(46, 233, 166, 0.1);
+      }
+      .badge.warn {
+        border-color: rgba(255, 204, 102, 0.35);
+        background: rgba(255, 204, 102, 0.1);
+      }
+
+      .person .cta {
+        margin-top: 12px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      /* Right column */
+      .mini {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+
+      .statgrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .stat {
+        padding: 12px;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .stat .k {
+        font-size: 11px;
+        color: var(--muted2);
+      }
+      .stat .v {
+        font-size: 18px;
+        margin-top: 6px;
+        font-weight: 900;
+        letter-spacing: 0.2px;
+      }
+
+      .notice {
+        padding: 12px;
+        border-radius: 18px;
+        border: 1px dashed rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.03);
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .notice strong {
+        color: rgba(255, 255, 255, 0.95);
+      }
+
+      /* Modal */
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        z-index: 100;
+      }
+
+      .overlay.show {
+        display: flex;
+      }
+
+      .modal {
+        width: min(860px, 100%);
+        border-radius: 26px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background:
+          radial-gradient(
+            900px 700px at 20% 0%,
+            rgba(124, 92, 255, 0.16),
+            transparent 55%
+          ),
+          radial-gradient(
+            800px 600px at 100% 30%,
+            rgba(46, 233, 166, 0.1),
+            transparent 55%
+          ),
+          rgba(10, 16, 30, 0.88);
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+        overflow: hidden;
+        animation: pop 0.14s ease-out;
+      }
+
+      @keyframes pop {
+        from {
+          transform: translateY(10px);
+          opacity: 0.7;
+        }
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .modal .mh {
+        padding: 14px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: rgba(255, 255, 255, 0.03);
+      }
+
+      .modal .mh .title {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .modal .mh h3 {
+        margin: 0;
+        font-size: 14px;
+      }
+      .modal .mh p {
+        margin: 0;
+        font-size: 12px;
+        color: var(--muted2);
+      }
+
+      .modal .mb {
+        padding: 14px 16px 16px;
+      }
+
+      .close {
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.85);
+        padding: 10px 12px;
+        border-radius: 14px;
+        cursor: pointer;
+      }
+
+      .chatgrid {
+        display: grid;
+        grid-template-columns: 0.9fr 1.1fr;
+        gap: 14px;
+      }
+      @media (max-width: 860px) {
+        .chatgrid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .profilecard {
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.04);
+        padding: 14px;
+      }
+
+      .profilecard .top {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .profilecard h4 {
+        margin: 0;
+        font-size: 13px;
+      }
+      .profilecard .small {
+        margin: 4px 0 0;
+        font-size: 12px;
+        color: var(--muted2);
+      }
+
+      .chatbox {
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.04);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        min-height: 360px;
+      }
+
+      .msgs {
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        overflow: auto;
+        max-height: 360px;
+      }
+
+      .msg {
+        max-width: 82%;
+        padding: 10px 12px;
+        border-radius: 16px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.9);
+        line-height: 1.35;
+        font-size: 13px;
+      }
+
+      .msg.me {
+        margin-left: auto;
+        background: rgba(124, 92, 255, 0.16);
+        border-color: rgba(124, 92, 255, 0.28);
+      }
+
+      .msg .t {
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.55);
+        margin-top: 6px;
+        font-family: var(--mono);
+      }
+
+      .composer {
+        display: flex;
+        gap: 10px;
+        padding: 12px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.02);
+      }
+
+      .composer input {
+        flex: 1;
+        padding: 12px 12px;
+        border-radius: 14px;
+      }
+
+      /* Toast */
+      .toast {
+        position: fixed;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(820px, calc(100% - 36px));
+        display: none;
+        z-index: 200;
+      }
+
+      .toast.show {
+        display: block;
+        animation: pop 0.14s ease-out;
+      }
+
+      .toast .inner {
+        background: rgba(10, 16, 30, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 18px;
+        padding: 12px 14px;
+        box-shadow: 0 22px 70px rgba(0, 0, 0, 0.55);
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .toast .inner p {
+        margin: 0;
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.88);
+        line-height: 1.4;
+      }
+
+      .kbd {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.78);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 3px 7px;
+        border-radius: 10px;
+        background: rgba(255, 255, 255, 0.04);
+        white-space: nowrap;
+      }
+
+      /* Utilities */
+      .hidden {
+        display: none !important;
+      }
+      .right {
+        margin-left: auto;
+      }
+
+      .spark {
+        font-family: var(--mono);
+        font-size: 11px;
+        color: rgba(255, 255, 255, 0.7);
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.04);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      footer {
+        max-width: 1180px;
+        margin: 0 auto;
+        width: 100%;
+        padding: 0 18px 22px;
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .footerline {
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        padding-top: 14px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .link {
+        color: rgba(255, 255, 255, 0.75);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      /* Reduced motion */
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="topbar">
+          <div class="brand">
+            <div class="logo" aria-hidden="true"></div>
+            <div>
+              <h1>Skill Swap Hub</h1>
+              <p>
+                Swap skills with people around you — 1:1, fair, and friendly.
+              </p>
+            </div>
+          </div>
+
+          <div class="nav" id="nav">
+            <span class="spark" id="statusSpark">● Offline Demo</span>
+            <a class="pill" href="#" id="navBrowse">Browse</a>
+            <a class="pill" href="#" id="navMyProfile">My Profile</a>
+            <a class="pill" href="#" id="navRequests">Requests</a>
+            <button class="pill danger" id="navLogout">Logout</button>
+            <button class="pill primary" id="navLogin">Login</button>
+          </div>
+        </div>
+      </header>
+
+      <main>
+        <div class="grid">
+          <!-- LEFT COLUMN -->
+          <section class="card" id="leftCard">
+            <div class="hd">
+              <div>
+                <h2 id="leftTitle">Welcome 👋</h2>
+                <p id="leftSub">
+                  Create a profile, list your skills, and start a 1:1 swap with
+                  someone nearby.
+                </p>
+              </div>
+              <div
+                class="right"
+                style="display: flex; gap: 10px; align-items: center"
+              >
+                <span class="chip" id="demoHint"
+                  >Tip: press <span class="kbd">/</span> to focus search</span
+                >
+              </div>
+            </div>
+
+            <!-- AUTH VIEW -->
+            <div class="bd" id="viewAuth">
+              <div class="row">
+                <div>
+                  <div class="field">
+                    <label for="authMode">Mode</label>
+                    <select id="authMode">
+                      <option value="login">Login</option>
+                      <option value="signup">Create account</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="authEmail">Email</label>
+                    <input
+                      id="authEmail"
+                      type="email"
+                      placeholder="you@example.com"
+                      autocomplete="email"
+                    />
+                  </div>
+
+                  <div class="field" id="pwField">
+                    <label for="authPassword">Password</label>
+                    <input
+                      id="authPassword"
+                      type="password"
+                      placeholder="••••••••"
+                      autocomplete="current-password"
+                    />
+                    <div class="help">
+                      This is a front-end only demo. Password is stored in
+                      <span class="kbd">localStorage</span>.
+                    </div>
+                  </div>
+
+                  <div class="actions">
+                    <button class="btn primary" id="authContinue">
+                      Continue
+                    </button>
+                    <button class="btn" id="authUseDemo">
+                      Use demo account
+                    </button>
+                  </div>
+
+                  <div class="divider"></div>
+
+                  <div class="notice">
+                    <strong>What this demo includes:</strong><br />
+                    • Login + signup UI (localStorage)<br />
+                    • Profile builder (skills offered + skills wanted)<br />
+                    • Browse people nearby (filters + sorting)<br />
+                    • 1:1 request system + chat simulation<br />
+                    • No backend needed
+                  </div>
+                </div>
+
+                <div>
+                  <div class="profilecard" style="height: 100%">
+                    <div class="top">
+                      <div class="avatar" aria-hidden="true">SS</div>
+                      <div>
+                        <h4>Swap smarter, not harder.</h4>
+                        <p class="small">
+                          Find someone who can teach what you need, and offer
+                          what you know. 60 minutes each — fair exchange.
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="statgrid">
+                      <div class="stat">
+                        <div class="k">Safety</div>
+                        <div class="v">1:1 only</div>
+                      </div>
+                      <div class="stat">
+                        <div class="k">Matching</div>
+                        <div class="v">Skills + Nearby</div>
+                      </div>
+                      <div class="stat">
+                        <div class="k">Communication</div>
+                        <div class="v">Chat first</div>
+                      </div>
+                      <div class="stat">
+                        <div class="k">Pricing</div>
+                        <div class="v">Free</div>
+                      </div>
+                    </div>
+
+                    <div class="divider"></div>
+
+                    <div class="help">
+                      <strong>Note:</strong> This is a demo UI. In a real app,
+                      you’d add: verification, reporting, location permissions,
+                      server-side auth, and real-time chat.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- APP VIEW -->
+            <div class="bd hidden" id="viewApp">
+              <div class="toolbar">
+                <div class="left">
+                  <input
+                    id="search"
+                    type="text"
+                    placeholder="Search skills (ex: Python, Guitar, Editing)…"
+                  />
+                  <select id="filterDistance">
+                    <option value="all">Distance: Any</option>
+                    <option value="2">Within 2 km</option>
+                    <option value="5">Within 5 km</option>
+                    <option value="10">Within 10 km</option>
+                  </select>
+                  <select id="filterAvailability">
+                    <option value="all">Availability: Any</option>
+                    <option value="weekends">Weekends</option>
+                    <option value="evenings">Evenings</option>
+                    <option value="mornings">Mornings</option>
+                  </select>
+                </div>
+
+                <div class="right">
+                  <select id="sort">
+                    <option value="match">Sort: Best match</option>
+                    <option value="near">Sort: Nearest</option>
+                    <option value="new">Sort: Newest</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="people" id="people"></div>
+
+              <div class="divider"></div>
+
+              <div class="notice">
+                <strong>How it works:</strong> Click <em>Request Swap</em> →
+                send a short message → chat → agree on time → meet or call.
+              </div>
+            </div>
+          </section>
+
+          <!-- RIGHT COLUMN -->
+          <aside class="mini">
+            <!-- PROFILE BUILDER -->
+            <section class="card" id="profileCard">
+              <div class="hd">
+                <div>
+                  <h2>My Profile</h2>
+                  <p>
+                    Tell others what you can teach and what you want to learn.
+                  </p>
+                </div>
+                <span class="chip" id="profileStatus">Not logged in</span>
+              </div>
+
+              <div class="bd" id="profileBody">
+                <div class="notice">
+                  Login to create your profile and start swapping skills.
+                </div>
+              </div>
+            </section>
+
+            <!-- REQUESTS -->
+            <section class="card" id="requestsCard">
+              <div class="hd">
+                <div>
+                  <h2>Requests</h2>
+                  <p>Incoming + outgoing swap requests.</p>
+                </div>
+                <span class="chip" id="reqCount">0</span>
+              </div>
+
+              <div class="bd" id="requestsBody">
+                <div class="notice">
+                  No requests yet. When you send a request, it will appear here.
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </main>
+
+      <footer>
+        <div class="footerline">
+          <div>
+            <strong>Skill Swap Hub</strong> — Front-end demo (HTML + CSS + JS
+            only)
+          </div>
+          <div>
+            <a class="link" href="#" id="resetAll">Reset demo data</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- MODAL: CHAT -->
+    <div
+      class="overlay"
+      id="overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Swap chat"
+    >
+      <div class="modal">
+        <div class="mh">
+          <div class="title">
+            <h3 id="chatTitle">Swap chat</h3>
+            <p id="chatSubtitle">Discuss first, then confirm a time.</p>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center">
+            <span class="chip" id="chatStatus">Pending</span>
+            <button class="close" id="closeModal">Close</button>
+          </div>
+        </div>
+
+        <div class="mb">
+          <div class="chatgrid">
+            <div class="profilecard" id="chatProfile"></div>
+
+            <div class="chatbox">
+              <div class="msgs" id="msgs"></div>
+              <div class="composer">
+                <input
+                  id="msgInput"
+                  type="text"
+                  placeholder="Type a message…"
+                />
+                <button class="btn primary" id="sendMsg">Send</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="actions">
+            <button class="btn" id="btnAccept">Accept request</button>
+            <button class="btn danger" id="btnDecline">Decline</button>
+            <button class="btn" id="btnConfirm">Confirm time</button>
+            <span class="help"
+              >Tip: In real apps, “confirm time” would create a calendar invite
+              or booking.</span
+            >
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast">
+      <div class="inner">
+        <p id="toastText">Toast</p>
+        <span class="kbd" id="toastKbd">OK</span>
+      </div>
+    </div>
+
+    <script>
+      /************************************************************
+       * Skill Swap Hub — Single-file demo (no backend)
+       * - Data is stored in localStorage
+       * - Chat is simulated
+       * - Distance is simulated (km)
+       ************************************************************/
+
+      // ---------- Helpers ----------
+      const $ = (q) => document.querySelector(q);
+      const $$ = (q) => [...document.querySelectorAll(q)];
+
+      const uid = () =>
+        Math.random().toString(16).slice(2) + Date.now().toString(16);
+
+      const now = () => new Date();
+      const fmtTime = (d) =>
+        d.toLocaleString([], { hour: "2-digit", minute: "2-digit" });
+      const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+      const cleanSkill = (s) => s.trim().replace(/\s+/g, " ");
+
+      function initials(name) {
+        const parts = name.trim().split(/\s+/).filter(Boolean);
+        const a = parts[0]?.[0] ?? "S";
+        const b = parts[1]?.[0] ?? parts[0]?.[1] ?? "H";
+        return (a + b).toUpperCase();
+      }
+
+      function toast(text, kbd = "OK") {
+        const el = $("#toast");
+        $("#toastText").textContent = text;
+        $("#toastKbd").textContent = kbd;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 2400);
+      }
+
+      // ---------- Storage ----------
+      const KEY = {
+        users: "sshub_users_v1",
+        session: "sshub_session_v1",
+        requests: "sshub_requests_v1",
+        chats: "sshub_chats_v1",
+      };
+
+      function load(key, fallback) {
+        try {
+          const v = localStorage.getItem(key);
+          if (!v) return fallback;
+          return JSON.parse(v);
+        } catch {
+          return fallback;
+        }
+      }
+
+      function save(key, value) {
+        localStorage.setItem(key, JSON.stringify(value));
+      }
+
+      // ---------- Seed data ----------
+      function ensureSeed() {
+        const users = load(KEY.users, null);
+        if (users) return;
+
+        const seed = [
+          {
+            id: uid(),
+            name: "Aarav Nair",
+            email: "aarav@demo.com",
+            password: "demo",
+            bio: "I love teaching and building small projects. Happy to swap 60-minute sessions.",
+            location: "T. Nagar",
+            distanceKm: 2.4,
+            availability: "evenings",
+            offered: ["Python", "Excel", "Resume Review"],
+            wanted: ["Public Speaking", "Guitar"],
+            createdAt: Date.now() - 1000 * 60 * 60 * 36,
+          },
+          {
+            id: uid(),
+            name: "Meera Iyer",
+            email: "meera@demo.com",
+            password: "demo",
+            bio: "Designer who can help with UI, posters, and Figma basics. Looking to learn coding.",
+            location: "Adyar",
+            distanceKm: 6.1,
+            availability: "weekends",
+            offered: ["UI Design", "Figma", "Poster Design"],
+            wanted: ["JavaScript", "Portfolio Website"],
+            createdAt: Date.now() - 1000 * 60 * 60 * 20,
+          },
+          {
+            id: uid(),
+            name: "Vikram S",
+            email: "vikram@demo.com",
+            password: "demo",
+            bio: "Music + editing nerd. I can teach basics fast and practical.",
+            location: "Velachery",
+            distanceKm: 9.8,
+            availability: "mornings",
+            offered: ["Guitar", "Video Editing", "Premiere Pro"],
+            wanted: ["Photography", "Gym Routine"],
+            createdAt: Date.now() - 1000 * 60 * 60 * 8,
+          },
+          {
+            id: uid(),
+            name: "Sara Khan",
+            email: "sara@demo.com",
+            password: "demo",
+            bio: "I can help you get confident with interviews. Also happy to review your LinkedIn.",
+            location: "Anna Nagar",
+            distanceKm: 4.6,
+            availability: "evenings",
+            offered: ["Interview Prep", "LinkedIn", "Public Speaking"],
+            wanted: ["Excel", "Canva"],
+            createdAt: Date.now() - 1000 * 60 * 60 * 12,
+          },
+          {
+            id: uid(),
+            name: "Karthik R",
+            email: "karthik@demo.com",
+            password: "demo",
+            bio: "Fitness + nutrition basics. Simple routines, no nonsense.",
+            location: "Guindy",
+            distanceKm: 3.2,
+            availability: "weekends",
+            offered: ["Gym Routine", "Nutrition Basics"],
+            wanted: ["Video Editing", "English Fluency"],
+            createdAt: Date.now() - 1000 * 60 * 60 * 4,
+          },
+        ];
+
+        save(KEY.users, seed);
+        save(KEY.requests, []);
+        save(KEY.chats, {});
+        save(KEY.session, null);
+      }
+
+      ensureSeed();
+
+      // ---------- State ----------
+      const state = {
+        users: load(KEY.users, []),
+        session: load(KEY.session, null),
+        requests: load(KEY.requests, []),
+        chats: load(KEY.chats, {}),
+        activeChat: null,
+      };
+
+      function currentUser() {
+        if (!state.session?.userId) return null;
+        return state.users.find((u) => u.id === state.session.userId) ?? null;
+      }
+
+      function persistAll() {
+        save(KEY.users, state.users);
+        save(KEY.session, state.session);
+        save(KEY.requests, state.requests);
+        save(KEY.chats, state.chats);
+      }
+
+      // ---------- Matching ----------
+      function scoreMatch(me, other, searchText) {
+        // Score based on:
+        // - If they offer something I want
+        // - If I offer something they want
+        // - Search keyword match
+        // - Distance penalty
+
+        if (!me) return 0;
+
+        const wantSet = new Set(me.wanted.map((s) => s.toLowerCase()));
+        const offerSet = new Set(me.offered.map((s) => s.toLowerCase()));
+
+        let score = 0;
+
+        const otherOffer = other.offered.map((s) => s.toLowerCase());
+        const otherWant = other.wanted.map((s) => s.toLowerCase());
+
+        // Mutual benefit
+        for (const s of otherOffer) {
+          if (wantSet.has(s)) score += 7;
+        }
+        for (const s of otherWant) {
+          if (offerSet.has(s)) score += 4;
+        }
+
+        // Search
+        if (searchText) {
+          const q = searchText.toLowerCase();
+          const hay = [
+            other.name,
+            other.location,
+            other.bio,
+            ...other.offered,
+            ...other.wanted,
+          ]
+            .join(" ")
+            .toLowerCase();
+          if (hay.includes(q)) score += 6;
+        }
+
+        // Distance
+        score -= clamp(other.distanceKm, 0, 25) * 0.25;
+
+        // Availability
+        if (
+          me.availability &&
+          other.availability &&
+          me.availability === other.availability
+        )
+          score += 1.5;
+
+        return score;
+      }
+
+      // ---------- UI: auth ----------
+      function setLoggedOutUI() {
+        $("#viewAuth").classList.remove("hidden");
+        $("#viewApp").classList.add("hidden");
+
+        $("#navLogin").classList.remove("hidden");
+        $("#navLogout").classList.add("hidden");
+        $("#navBrowse").classList.add("hidden");
+        $("#navMyProfile").classList.add("hidden");
+        $("#navRequests").classList.add("hidden");
+
+        $("#leftTitle").textContent = "Welcome 👋";
+        $("#leftSub").textContent =
+          "Create a profile, list your skills, and start a 1:1 swap with someone nearby.";
+
+        $("#profileStatus").textContent = "Not logged in";
+        $("#profileBody").innerHTML = `
+        <div class="notice">
+          Login to create your profile and start swapping skills.
+        </div>
+      `;
+
+        $("#requestsBody").innerHTML = `
+        <div class="notice">
+          No requests yet. When you send a request, it will appear here.
+        </div>
+      `;
+        $("#reqCount").textContent = "0";
+
+        $("#statusSpark").textContent = "● Offline Demo";
+        $("#demoHint").classList.remove("hidden");
+      }
+
+      function setLoggedInUI() {
+        $("#viewAuth").classList.add("hidden");
+        $("#viewApp").classList.remove("hidden");
+
+        $("#navLogin").classList.add("hidden");
+        $("#navLogout").classList.remove("hidden");
+        $("#navBrowse").classList.remove("hidden");
+        $("#navMyProfile").classList.remove("hidden");
+        $("#navRequests").classList.remove("hidden");
+
+        const me = currentUser();
+        $("#leftTitle").textContent = "Browse nearby skill swappers";
+        $("#leftSub").textContent =
+          `Hi ${me?.name?.split(" ")[0] ?? "there"} — find a 1:1 swap match and message first.`;
+
+        $("#statusSpark").textContent = `● Logged in as ${me.email}`;
+        $("#demoHint").classList.add("hidden");
+
+        renderProfile();
+        renderPeople();
+        renderRequests();
+      }
+
+      // ---------- Render: profile ----------
+      function renderProfile() {
+        const me = currentUser();
+        if (!me) {
+          $("#profileStatus").textContent = "Not logged in";
+          return;
+        }
+
+        $("#profileStatus").textContent = "Active";
+
+        const offeredTags = me.offered
+          .map(
+            (s) =>
+              `<span class="tag">${escapeHtml(s)} <button data-remove-offer="${escapeAttr(s)}" title="Remove">×</button></span>`,
+          )
+          .join("");
+        const wantedTags = me.wanted
+          .map(
+            (s) =>
+              `<span class="tag">${escapeHtml(s)} <button data-remove-want="${escapeAttr(s)}" title="Remove">×</button></span>`,
+          )
+          .join("");
+
+        $("#profileBody").innerHTML = `
+        <div class="field">
+          <label for="pName">Name</label>
+          <input id="pName" type="text" value="${escapeAttr(me.name)}" placeholder="Your name" />
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="pLocation">Local area</label>
+            <input id="pLocation" type="text" value="${escapeAttr(me.location)}" placeholder="Ex: Velachery" />
+          </div>
+          <div class="field">
+            <label for="pDistance">Approx distance (km)</label>
+            <input id="pDistance" type="number" min="0" max="25" step="0.1" value="${me.distanceKm}" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="pAvailability">Availability</label>
+          <select id="pAvailability">
+            <option value="mornings" ${me.availability === "mornings" ? "selected" : ""}>Mornings</option>
+            <option value="evenings" ${me.availability === "evenings" ? "selected" : ""}>Evenings</option>
+            <option value="weekends" ${me.availability === "weekends" ? "selected" : ""}>Weekends</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="pBio">Bio</label>
+          <textarea id="pBio" placeholder="Tell others what you’re good at, and what kind of swap you want.">${escapeHtml(me.bio)}</textarea>
+          <div class="help">Keep it short. People decide fast.</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label>Skills I can teach</label>
+          <div class="row">
+            <input id="addOffer" type="text" placeholder="Ex: Python, Guitar, Video Editing" />
+            <button class="btn" id="btnAddOffer">Add</button>
+          </div>
+          <div class="tagrow">${offeredTags || '<span class="help">Add at least 1 skill.</span>'}</div>
+        </div>
+
+        <div class="field">
+          <label>Skills I want to learn</label>
+          <div class="row">
+            <input id="addWant" type="text" placeholder="Ex: Public Speaking, Excel, UI Design" />
+            <button class="btn" id="btnAddWant">Add</button>
+          </div>
+          <div class="tagrow">${wantedTags || '<span class="help">Add at least 1 skill you want.</span>'}</div>
+        </div>
+
+        <div class="actions">
+          <button class="btn primary" id="saveProfile">Save profile</button>
+          <button class="btn ghost" id="randomizeDistance">Randomize distance</button>
+        </div>
+      `;
+
+        // Bind events
+        $("#saveProfile").onclick = () => {
+          me.name = $("#pName").value.trim() || me.name;
+          me.location = $("#pLocation").value.trim() || me.location;
+          me.distanceKm = clamp(
+            parseFloat($("#pDistance").value || me.distanceKm),
+            0,
+            25,
+          );
+          me.availability = $("#pAvailability").value;
+          me.bio = $("#pBio").value.trim();
+
+          persistAll();
+          toast("Profile saved", "CTRL+S");
+          renderPeople();
+        };
+
+        $("#randomizeDistance").onclick = () => {
+          me.distanceKm = Math.round((Math.random() * 10 + 1) * 10) / 10;
+          persistAll();
+          renderProfile();
+          renderPeople();
+          toast("Distance updated", "OK");
+        };
+
+        $("#btnAddOffer").onclick = () => {
+          const v = cleanSkill($("#addOffer").value);
+          if (!v) return;
+          if (
+            me.offered.map((s) => s.toLowerCase()).includes(v.toLowerCase())
+          ) {
+            toast("Skill already added", "OK");
+            return;
+          }
+          me.offered.unshift(v);
+          $("#addOffer").value = "";
+          persistAll();
+          renderProfile();
+          renderPeople();
+        };
+
+        $("#btnAddWant").onclick = () => {
+          const v = cleanSkill($("#addWant").value);
+          if (!v) return;
+          if (me.wanted.map((s) => s.toLowerCase()).includes(v.toLowerCase())) {
+            toast("Skill already added", "OK");
+            return;
+          }
+          me.wanted.unshift(v);
+          $("#addWant").value = "";
+          persistAll();
+          renderProfile();
+          renderPeople();
+        };
+
+        $$("#profileBody [data-remove-offer]").forEach((btn) => {
+          btn.onclick = () => {
+            const s = btn.getAttribute("data-remove-offer");
+            me.offered = me.offered.filter(
+              (x) => x.toLowerCase() !== s.toLowerCase(),
+            );
+            persistAll();
+            renderProfile();
+            renderPeople();
+          };
+        });
+
+        $$("#profileBody [data-remove-want]").forEach((btn) => {
+          btn.onclick = () => {
+            const s = btn.getAttribute("data-remove-want");
+            me.wanted = me.wanted.filter(
+              (x) => x.toLowerCase() !== s.toLowerCase(),
+            );
+            persistAll();
+            renderProfile();
+            renderPeople();
+          };
+        });
+      }
+
+      // ---------- Render: people ----------
+      function renderPeople() {
+        const me = currentUser();
+        if (!me) return;
+
+        const q = $("#search").value.trim();
+        const distFilter = $("#filterDistance").value;
+        const availFilter = $("#filterAvailability").value;
+        const sort = $("#sort").value;
+
+        let list = state.users.filter((u) => u.id !== me.id);
+
+        if (distFilter !== "all") {
+          const maxD = parseFloat(distFilter);
+          list = list.filter((u) => u.distanceKm <= maxD);
+        }
+
+        if (availFilter !== "all") {
+          list = list.filter((u) => u.availability === availFilter);
+        }
+
+        if (q) {
+          const qq = q.toLowerCase();
+          list = list.filter((u) => {
+            const hay = [u.name, u.location, u.bio, ...u.offered, ...u.wanted]
+              .join(" ")
+              .toLowerCase();
+            return hay.includes(qq);
+          });
+        }
+
+        // Sorting
+        if (sort === "near") {
+          list.sort((a, b) => a.distanceKm - b.distanceKm);
+        } else if (sort === "new") {
+          list.sort((a, b) => b.createdAt - a.createdAt);
+        } else {
+          list.sort((a, b) => scoreMatch(me, b, q) - scoreMatch(me, a, q));
+        }
+
+        const wantSet = new Set(me.wanted.map((s) => s.toLowerCase()));
+        const offerSet = new Set(me.offered.map((s) => s.toLowerCase()));
+
+        const html = list
+          .map((u) => {
+            const mutual = u.offered.some((s) => wantSet.has(s.toLowerCase()));
+            const fair = u.wanted.some((s) => offerSet.has(s.toLowerCase()));
+
+            const bestOffer = pickHighlight(u.offered, wantSet) || u.offered[0];
+            const bestWant = pickHighlight(u.wanted, offerSet) || u.wanted[0];
+
+            const badges = [
+              `<span class="badge ${mutual ? "good" : "warn"}">Offers: ${escapeHtml(bestOffer || "—")}</span>`,
+              `<span class="badge ${fair ? "good" : "warn"}">Wants: ${escapeHtml(bestWant || "—")}</span>`,
+              `<span class="badge">${escapeHtml(u.availabilityLabel || labelAvail(u.availability))}</span>`,
+              `<span class="badge">~${u.distanceKm.toFixed(1)} km</span>`,
+            ].join("");
+
+            const canRequest = me.offered.length > 0 && me.wanted.length > 0;
+
+            return `
+          <div class="person">
+            <div class="top">
+              <div class="who">
+                <div class="avatar">${initials(u.name)}</div>
+                <div>
+                  <h3>${escapeHtml(u.name)}</h3>
+                  <p>${escapeHtml(u.location)} • ${escapeHtml(shortBio(u.bio))}</p>
+                </div>
+              </div>
+              <span class="chip">Match ${Math.max(0, Math.round(scoreMatch(me, u, q) * 10))}%</span>
+            </div>
+
+            <div class="meta">${badges}</div>
+
+            <div class="cta">
+              <button class="btn primary" data-request="${u.id}" ${canRequest ? "" : "disabled"}>
+                Request Swap
+              </button>
+              <button class="btn" data-preview="${u.id}">View Skills</button>
+            </div>
+          </div>
+        `;
+          })
+          .join("");
+
+        $("#people").innerHTML =
+          html ||
+          `
+        <div class="notice" style="grid-column:1/-1;">
+          No matches found. Try changing filters or searching a different skill.
+        </div>
+      `;
+
+        // Bind
+        $$("#people [data-request]").forEach((b) => {
+          b.onclick = () => {
+            const otherId = b.getAttribute("data-request");
+            openRequestComposer(otherId);
+          };
+        });
+
+        $$("#people [data-preview]").forEach((b) => {
+          b.onclick = () => {
+            const otherId = b.getAttribute("data-preview");
+            const other = state.users.find((x) => x.id === otherId);
+            if (!other) return;
+            toast(
+              `${other.name}: offers ${other.offered.join(", ")} | wants ${other.wanted.join(", ")}`,
+              "OK",
+            );
+          };
+        });
+      }
+
+      function labelAvail(a) {
+        if (a === "mornings") return "Mornings";
+        if (a === "evenings") return "Evenings";
+        if (a === "weekends") return "Weekends";
+        return "Anytime";
+      }
+
+      function shortBio(bio) {
+        const t = (bio || "").trim();
+        if (!t) return "No bio yet.";
+        return t.length > 70 ? t.slice(0, 70).trim() + "…" : t;
+      }
+
+      function pickHighlight(list, set) {
+        for (const s of list) {
+          if (set.has(s.toLowerCase())) return s;
+        }
+        return null;
+      }
+
+      // ---------- Requests ----------
+      function openRequestComposer(otherId) {
+        const me = currentUser();
+        const other = state.users.find((u) => u.id === otherId);
+        if (!me || !other) return;
+
+        if (me.offered.length === 0 || me.wanted.length === 0) {
+          toast("Add at least 1 offered skill and 1 wanted skill first.", "OK");
+          return;
+        }
+
+        const suggested = `Hi ${other.name.split(" ")[0]}! I can help with ${me.offered[0]}. I’d love to learn ${me.wanted[0]} from you. Want to do a 60-min swap this week?`;
+        const msg = prompt("Write a short request message:", suggested);
+        if (msg === null) return;
+        if (!msg.trim()) {
+          toast("Request message can’t be empty.", "OK");
+          return;
+        }
+
+        // Create request
+        const req = {
+          id: uid(),
+          fromId: me.id,
+          toId: other.id,
+          status: "pending", // pending | accepted | declined | confirmed
+          message: msg.trim(),
+          createdAt: Date.now(),
+        };
+
+        state.requests.unshift(req);
+
+        // Create chat thread
+        const chatId = chatKey(me.id, other.id);
+        if (!state.chats[chatId]) {
+          state.chats[chatId] = [];
+        }
+        state.chats[chatId].push({
+          id: uid(),
+          fromId: me.id,
+          text: msg.trim(),
+          at: Date.now(),
+        });
+
+        // Simulated reply after a delay
+        setTimeout(
+          () => {
+            const auto = autoReply(other, me);
+            state.chats[chatId].push({
+              id: uid(),
+              fromId: other.id,
+              text: auto,
+              at: Date.now(),
+            });
+            persistAll();
+            renderRequests();
+            if (state.activeChat?.chatId === chatId) {
+              renderChat();
+            }
+            toast(`${other.name.split(" ")[0]} replied`, "ENTER");
+          },
+          800 + Math.random() * 900,
+        );
+
+        persistAll();
+        renderRequests();
+        toast("Request sent", "OK");
+
+        // Open chat modal
+        openChatFor(other.id);
+      }
+
+      function autoReply(other, me) {
+        const options = [
+          `Hey ${me.name.split(" ")[0]}! Sounds good. What time are you free?`,
+          `Nice! I’m interested. Can we do a quick call first?`,
+          `Sure — what do you want to learn first?`,
+          `I’m in. Let’s decide a time and keep it 60 mins each.`,
+        ];
+        return options[Math.floor(Math.random() * options.length)];
+      }
+
+      function chatKey(a, b) {
+        return [a, b].sort().join("__");
+      }
+
+      function myRequests() {
+        const me = currentUser();
+        if (!me) return [];
+        return state.requests.filter(
+          (r) => r.fromId === me.id || r.toId === me.id,
+        );
+      }
+
+      function renderRequests() {
+        const me = currentUser();
+        if (!me) {
+          $("#reqCount").textContent = "0";
+          return;
+        }
+
+        const list = myRequests();
+        $("#reqCount").textContent = String(list.length);
+
+        if (list.length === 0) {
+          $("#requestsBody").innerHTML = `
+          <div class="notice">
+            No requests yet. When you send a request, it will appear here.
+          </div>
+        `;
+          return;
+        }
+
+        const html = list
+          .map((r) => {
+            const otherId = r.fromId === me.id ? r.toId : r.fromId;
+            const other = state.users.find((u) => u.id === otherId);
+            const dir = r.fromId === me.id ? "Outgoing" : "Incoming";
+
+            const statusBadge =
+              {
+                pending: '<span class="badge warn">Pending</span>',
+                accepted: '<span class="badge good">Accepted</span>',
+                declined: '<span class="badge">Declined</span>',
+                confirmed: '<span class="badge good">Confirmed</span>',
+              }[r.status] || '<span class="badge">Unknown</span>';
+
+            return `
+          <div class="person" style="padding:12px;">
+            <div class="top">
+              <div class="who">
+                <div class="avatar">${initials(other?.name ?? "U")}</div>
+                <div>
+                  <h3>${escapeHtml(other?.name ?? "Unknown")}</h3>
+                  <p>${dir} • ${new Date(r.createdAt).toLocaleDateString()} • ${escapeHtml(other?.location ?? "")}</p>
+                </div>
+              </div>
+              ${statusBadge}
+            </div>
+
+            <div class="meta">
+              <span class="badge">Message: ${escapeHtml(shortBio(r.message))}</span>
+            </div>
+
+            <div class="cta">
+              <button class="btn primary" data-openchat="${otherId}">Open chat</button>
+              <button class="btn" data-toggle="${r.id}">Cycle status</button>
+            </div>
+          </div>
+        `;
+          })
+          .join("");
+
+        $("#requestsBody").innerHTML = html;
+
+        $$("#requestsBody [data-openchat]").forEach((b) => {
+          b.onclick = () => openChatFor(b.getAttribute("data-openchat"));
+        });
+
+        // Demo-only: cycle status
+        $$("#requestsBody [data-toggle]").forEach((b) => {
+          b.onclick = () => {
+            const id = b.getAttribute("data-toggle");
+            const r = state.requests.find((x) => x.id === id);
+            if (!r) return;
+            const order = ["pending", "accepted", "confirmed", "declined"];
+            const i = order.indexOf(r.status);
+            r.status = order[(i + 1) % order.length];
+            persistAll();
+            renderRequests();
+            toast("Status updated (demo)", "OK");
+          };
+        });
+      }
+
+      // ---------- Chat modal ----------
+      function openChatFor(otherId) {
+        const me = currentUser();
+        const other = state.users.find((u) => u.id === otherId);
+        if (!me || !other) return;
+
+        const chatId = chatKey(me.id, other.id);
+        if (!state.chats[chatId]) state.chats[chatId] = [];
+
+        state.activeChat = { chatId, otherId };
+
+        $("#overlay").classList.add("show");
+        $("#msgInput").focus();
+
+        // Find latest request between these two
+        const req = findLatestRequestBetween(me.id, other.id);
+        $("#chatStatus").textContent = req?.status
+          ? req.status.toUpperCase()
+          : "CHAT";
+
+        $("#chatTitle").textContent = `Chat with ${other.name}`;
+        $("#chatSubtitle").textContent =
+          `Discuss skills first. Then confirm a time.`;
+
+        $("#chatProfile").innerHTML = `
+        <div class="top">
+          <div class="avatar">${initials(other.name)}</div>
+          <div>
+            <h4>${escapeHtml(other.name)}</h4>
+            <p class="small">${escapeHtml(other.location)} • ~${other.distanceKm.toFixed(1)} km • ${labelAvail(other.availability)}</p>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field" style="margin-bottom:10px;">
+          <label>Offers</label>
+          <div class="tagrow">${other.offered.map((s) => `<span class="tag">${escapeHtml(s)}</span>`).join("")}</div>
+        </div>
+
+        <div class="field" style="margin-bottom:0;">
+          <label>Wants</label>
+          <div class="tagrow">${other.wanted.map((s) => `<span class="tag">${escapeHtml(s)}</span>`).join("")}</div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="help"><strong>Safety:</strong> Keep personal info minimal. Prefer public places for meetups.</div>
+      `;
+
+        // Actions
+        $("#btnAccept").onclick = () =>
+          updateRequestStatus(me.id, other.id, "accepted");
+        $("#btnDecline").onclick = () =>
+          updateRequestStatus(me.id, other.id, "declined");
+        $("#btnConfirm").onclick = () => {
+          const when = prompt(
+            "Confirm a time (example: Sat 5pm / Tomorrow 7pm):",
+            "Sat 5pm",
+          );
+          if (when === null) return;
+          if (!when.trim()) return;
+          updateRequestStatus(me.id, other.id, "confirmed");
+          addChatMessage(
+            me.id,
+            chatId,
+            `Confirmed. Let’s do ${when.trim()} 👍`,
+          );
+          // Simulated acknowledgement
+          setTimeout(() => {
+            addChatMessage(other.id, chatId, `Perfect. See you then!`);
+          }, 650);
+        };
+
+        renderChat();
+      }
+
+      function renderChat() {
+        const me = currentUser();
+        if (!me || !state.activeChat) return;
+
+        const { chatId, otherId } = state.activeChat;
+        const other = state.users.find((u) => u.id === otherId);
+        const msgs = state.chats[chatId] || [];
+
+        $("#msgs").innerHTML =
+          msgs
+            .map((m) => {
+              const isMe = m.fromId === me.id;
+              const sender = isMe
+                ? "You"
+                : (other?.name?.split(" ")[0] ?? "Them");
+              return `
+          <div class="msg ${isMe ? "me" : ""}">
+            <div>${escapeHtml(m.text)}</div>
+            <div class="t">${sender} • ${fmtTime(new Date(m.at))}</div>
+          </div>
+        `;
+            })
+            .join("") ||
+          `
+        <div class="notice">No messages yet. Say hi 👋</div>
+      `;
+
+        // Scroll to bottom
+        const box = $("#msgs");
+        box.scrollTop = box.scrollHeight;
+
+        // Update status
+        const req = findLatestRequestBetween(me.id, otherId);
+        $("#chatStatus").textContent = req?.status
+          ? req.status.toUpperCase()
+          : "CHAT";
+      }
+
+      function addChatMessage(fromId, chatId, text) {
+        state.chats[chatId] = state.chats[chatId] || [];
+        state.chats[chatId].push({ id: uid(), fromId, text, at: Date.now() });
+        persistAll();
+        renderChat();
+        renderRequests();
+      }
+
+      function findLatestRequestBetween(a, b) {
+        const list = state.requests
+          .filter(
+            (r) =>
+              (r.fromId === a && r.toId === b) ||
+              (r.fromId === b && r.toId === a),
+          )
+          .sort((x, y) => y.createdAt - x.createdAt);
+        return list[0] || null;
+      }
+
+      function updateRequestStatus(a, b, status) {
+        const req = findLatestRequestBetween(a, b);
+        if (!req) {
+          toast("No request found. Send a request first.", "OK");
+          return;
+        }
+        req.status = status;
+        persistAll();
+        renderRequests();
+        renderChat();
+        toast(`Status: ${status}`, "OK");
+      }
+
+      // ---------- Auth logic ----------
+      function login(email, password) {
+        const user = state.users.find(
+          (u) => u.email.toLowerCase() === email.toLowerCase(),
+        );
+        if (!user)
+          return { ok: false, msg: "No account found for that email." };
+        if (user.password !== password)
+          return { ok: false, msg: "Wrong password." };
+        state.session = { userId: user.id, at: Date.now() };
+        persistAll();
+        return { ok: true };
+      }
+
+      function signup(email, password) {
+        if (!email.includes("@"))
+          return { ok: false, msg: "Enter a valid email." };
+        if (password.length < 3)
+          return { ok: false, msg: "Password too short (min 3)." };
+        const exists = state.users.some(
+          (u) => u.email.toLowerCase() === email.toLowerCase(),
+        );
+        if (exists)
+          return { ok: false, msg: "Email already exists. Try login." };
+
+        const name = email
+          .split("@")[0]
+          .replace(/[._-]+/g, " ")
+          .replace(/\b\w/g, (c) => c.toUpperCase());
+
+        const u = {
+          id: uid(),
+          name,
+          email,
+          password,
+          bio: "New here! Happy to swap skills.",
+          location: "My Area",
+          distanceKm: Math.round((Math.random() * 8 + 1) * 10) / 10,
+          availability: "evenings",
+          offered: ["One skill"],
+          wanted: ["One skill"],
+          createdAt: Date.now(),
+        };
+
+        state.users.unshift(u);
+        state.session = { userId: u.id, at: Date.now() };
+        persistAll();
+        return { ok: true };
+      }
+
+      function logout() {
+        state.session = null;
+        persistAll();
+        setLoggedOutUI();
+        toast("Logged out", "OK");
+      }
+
+      // ---------- Security helpers (basic) ----------
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replaceAll("`", "&#096;");
+      }
+
+      // ---------- Global events ----------
+      $("#authMode").addEventListener("change", () => {
+        const mode = $("#authMode").value;
+        $("#authContinue").textContent =
+          mode === "signup" ? "Create account" : "Login";
+      });
+
+      $("#authContinue").onclick = () => {
+        const mode = $("#authMode").value;
+        const email = $("#authEmail").value.trim();
+        const pw = $("#authPassword").value;
+
+        const res = mode === "signup" ? signup(email, pw) : login(email, pw);
+        if (!res.ok) {
+          toast(res.msg, "OK");
+          return;
+        }
+        toast(mode === "signup" ? "Account created" : "Logged in", "OK");
+        setLoggedInUI();
+      };
+
+      $("#authUseDemo").onclick = () => {
+        // Create or login a demo user
+        const email = "you@demo.com";
+        const pw = "demo";
+        const exists = state.users.find((u) => u.email.toLowerCase() === email);
+        if (!exists) {
+          const u = {
+            id: uid(),
+            name: "You (Demo)",
+            email,
+            password: pw,
+            bio: "I like practical learning and friendly swaps.",
+            location: "Nearby",
+            distanceKm: 1.6,
+            availability: "evenings",
+            offered: ["Java", "Roblox Studio", "Math"],
+            wanted: ["UI Design", "Public Speaking"],
+            createdAt: Date.now(),
+          };
+          state.users.unshift(u);
+          persistAll();
+        }
+        const res = login(email, pw);
+        if (!res.ok) {
+          toast(res.msg, "OK");
+          return;
+        }
+        toast("Logged in as demo user", "OK");
+        setLoggedInUI();
+      };
+
+      $("#navLogout").onclick = logout;
+      $("#navLogin").onclick = () => {
+        toast("You are already on the login screen.", "OK");
+      };
+
+      $("#navBrowse").onclick = (e) => {
+        e.preventDefault();
+        $("#leftCard").scrollIntoView({ behavior: "smooth" });
+        $("#search").focus();
+      };
+
+      $("#navMyProfile").onclick = (e) => {
+        e.preventDefault();
+        $("#profileCard").scrollIntoView({ behavior: "smooth" });
+      };
+
+      $("#navRequests").onclick = (e) => {
+        e.preventDefault();
+        $("#requestsCard").scrollIntoView({ behavior: "smooth" });
+      };
+
+      $("#search").addEventListener("input", () => renderPeople());
+      $("#filterDistance").addEventListener("change", () => renderPeople());
+      $("#filterAvailability").addEventListener("change", () => renderPeople());
+      $("#sort").addEventListener("change", () => renderPeople());
+
+      // Slash to focus search
+      window.addEventListener("keydown", (e) => {
+        if (
+          e.key === "/" &&
+          !["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)
+        ) {
+          e.preventDefault();
+          if (!$("#viewApp").classList.contains("hidden")) $("#search").focus();
+        }
+        if (e.key === "Escape") {
+          closeModal();
+        }
+      });
+
+      // Modal
+      function closeModal() {
+        $("#overlay").classList.remove("show");
+        state.activeChat = null;
+      }
+
+      $("#closeModal").onclick = closeModal;
+      $("#overlay").addEventListener("click", (e) => {
+        if (e.target === $("#overlay")) closeModal();
+      });
+
+      // Send message
+      function sendMessage() {
+        const me = currentUser();
+        if (!me || !state.activeChat) return;
+        const { chatId, otherId } = state.activeChat;
+        const other = state.users.find((u) => u.id === otherId);
+        const text = $("#msgInput").value.trim();
+        if (!text) return;
+
+        $("#msgInput").value = "";
+        addChatMessage(me.id, chatId, text);
+
+        // Auto reply
+        setTimeout(
+          () => {
+            if (!state.activeChat || state.activeChat.chatId !== chatId) return;
+            const reply = smartReply(text, other, me);
+            addChatMessage(otherId, chatId, reply);
+          },
+          700 + Math.random() * 700,
+        );
+      }
+
+      function smartReply(text, other, me) {
+        const t = text.toLowerCase();
+        if (
+          t.includes("time") ||
+          t.includes("free") ||
+          t.includes("available")
+        ) {
+          return `I’m free ${labelAvail(other.availability).toLowerCase()}. Want to pick a slot?`;
+        }
+        if (t.includes("meet") || t.includes("place")) {
+          return `We can do a call first, or meet in a public place near ${other.location}.`;
+        }
+        if (t.includes("what") && t.includes("learn")) {
+          return `Let’s start with basics for 30 mins, then do a small exercise. Works?`;
+        }
+        return autoReply(other, me);
+      }
+
+      $("#sendMsg").onclick = sendMessage;
+      $("#msgInput").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") sendMessage();
+      });
+
+      // Reset
+      $("#resetAll").onclick = (e) => {
+        e.preventDefault();
+        const ok = confirm(
+          "Reset ALL demo data? This will clear accounts, requests, chats.",
+        );
+        if (!ok) return;
+        localStorage.removeItem(KEY.users);
+        localStorage.removeItem(KEY.session);
+        localStorage.removeItem(KEY.requests);
+        localStorage.removeItem(KEY.chats);
+        location.reload();
+      };
+
+      // ---------- Boot ----------
+      function boot() {
+        // Hide nav buttons until we know session
+        $("#navLogin").classList.remove("hidden");
+        $("#navLogout").classList.add("hidden");
+        $("#navBrowse").classList.add("hidden");
+        $("#navMyProfile").classList.add("hidden");
+        $("#navRequests").classList.add("hidden");
+
+        // Update auth button label
+        $("#authContinue").textContent =
+          $("#authMode").value === "signup" ? "Create account" : "Login";
+
+        if (state.session?.userId) {
+          // session might be stale
+          if (currentUser()) {
+            setLoggedInUI();
+            return;
+          }
+          state.session = null;
+          persistAll();
+        }
+        setLoggedOutUI();
+      }
+
+      boot();
+    </script>
+  </body>
+</html>
